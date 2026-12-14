@@ -1,0 +1,8 @@
+{
+  "name": "nodelink-single-preview",
+  "main": "worker-single-file.js",
+  "compatibility_date": "2026-12-14",
+  "kv_namespaces": [
+    { "binding": "SUBSCRIPTIONS", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }
+  ]
+}

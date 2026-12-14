@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="在自己的 Cloudflare Workers 上将 VLESS、VMess、Trojan 转换为 mihomo 配置与订阅。">
+  <title>NodeLink · mihomo 订阅工作台</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+          <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-nodes" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h5a4 4 0 0 1 4 4v5M15 18h-5a4 4 0 0 1-4-4V9"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-5 8-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m-1 10 1 1a4 4 0 0 0 6-6l-5-5a4 4 0 0 0-6 0"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 3h6l1 4H8l1-4Zm-3 4 1 14h10l1-14M10 11v6m4-6v6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="NodeLink 首页">
+      <span class="brand-mark"><svg><use href="#i-nodes"/></svg></span>
+      <span>NodeLink<span class="brand-dot">.</span></span>
+      <span class="brand-badge">BETA</span>
+    </a>
+    <div class="header-meta"><span class="status-dot"></span>自托管 · Cloudflare Workers</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">MIHOMO SUBSCRIPTION WORKSPACE</p>
+        <h1>节点链接，<span>一步变成订阅。</span></h1>
+        <p class="intro-copy">将 VLESS、VMess 和 Trojan 转换为可直接导入的 mihomo 配置。<br>你的链接由自己的 Workers 处理，不经过第三方转换站。</p>
+      </div>
+      <div class="privacy-note">
+        <svg><use href="#i-shield"/></svg>
+        <div><strong>你掌控自己的数据</strong><span>每条配置独立保存在你的 KV · 按设定时间到期</span></div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="订阅转换工作台">
+      <div class="panel editor-panel">
+        <div class="panel-heading">
+          <div class="panel-title"><svg><use href="#i-link"/></svg><h2>节点链接</h2><span id="line-count" class="count-badge">0</span></div>
+          <div class="panel-actions"><button id="example-button" class="text-button" type="button">填入示例</button><span class="action-divider"></span><button id="clear-button" class="icon-button" type="button" aria-label="清空节点链接" title="清空"><svg><use href="#i-trash"/></svg></button></div>
+        </div>
+        <div class="editor-body">
+          <label class="field-label" for="links">粘贴节点链接</label>
+          <textarea id="links" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="vless://...&#10;vmess://...&#10;trojan://...&#10;&#10;每行粘贴一个链接，# 后可用作节点名称" aria-describedby="links-help links-error"></textarea>
+          <p id="links-help" class="field-help"><svg><use href="#i-info"/></svg>支持单行或多行，重复名称将自动编号</p>
+          <p id="links-error" class="field-error" role="alert" hidden></p>
+        </div>
+        <div class="editor-footer">
+          <div class="protocols" aria-label="支持的协议"><span>VLESS</span><span>VMESS</span><span>TROJAN</span></div>
+          <span>不连接节点服务器</span>
+        </div>
+      </div>
+
+      <div class="panel preview-panel">
+        <div class="panel-heading">
+          <div class="panel-title"><svg><use href="#i-code"/></svg><h2>配置预览</h2><span class="format-label">YAML</span></div>
+          <button id="download-button" class="text-button icon-label" type="button" disabled><svg><use href="#i-download"/></svg>下载配置</button>
+        </div>
+        <div class="code-window" aria-live="polite">
+          <div id="preview-empty" class="preview-empty"><svg><use href="#i-file"/></svg><p>等待节点链接</p><span>配置预览将在这里生成</span></div>
+          <pre id="preview" tabindex="0" aria-label="mihomo YAML 配置预览" hidden><code></code></pre>
+        </div>
+        <div class="preview-footer"><span><span id="preview-dot" class="status-dot neutral"></span><span id="preview-status">尚未转换</span></span><span id="proxy-count">0 个节点</span></div>
+      </div>
+    </section>
+
+    <section class="generate-section" aria-labelledby="generate-title">
+      <div class="section-heading"><span class="step-number">02</span><div><h2 id="generate-title">生成订阅</h2><p>将当前配置保存到你的 Workers，获得一个可导入的订阅地址</p></div></div>
+      <div id="storage-status" class="storage-status" hidden></div>
+      <div class="generate-controls">
+        <div class="subscription-setting">
+          <label class="field-label" for="subscription-name">订阅名称</label>
+          <input id="subscription-name" class="setting-input name-input" type="text" value="我的订阅" maxlength="60" autocomplete="off" aria-describedby="subscription-settings-help">
+        </div>
+        <div class="subscription-setting expiry-setting">
+          <label class="field-label" for="subscription-days">有效期（天）</label>
+          <input id="subscription-days" class="setting-input days-input" type="number" value="30" min="1" max="999999999999" step="1" inputmode="numeric" aria-describedby="subscription-settings-help">
+        </div>
+        <button id="generate-button" class="primary-button" type="button" disabled><span>生成订阅链接</span><svg><use href="#i-arrow"/></svg></button>
+      </div>
+      <p id="subscription-settings-help" class="settings-help">名称会显示在 Clash Verge 中 · 支持 1–999999999999 天；超过 36500 天由 Worker 校验到期，不自动清理</p>
+      <div id="generation-error" class="form-alert" role="alert" tabindex="-1" hidden></div>
+      <div id="result" class="subscription-result" hidden>
+        <div class="result-heading"><span class="success-icon"><svg><use href="#i-check"/></svg></span><div><h3>订阅已就绪</h3><p id="result-description"></p></div><span class="ready-badge">READY</span></div>
+        <div class="subscription-field"><label class="sr-only" for="subscription-url">mihomo 订阅地址</label><input id="subscription-url" type="text" readonly spellcheck="false"><button id="copy-button" class="copy-button" type="button"><svg><use href="#i-copy"/></svg><span>复制链接</span></button></div>
+        <p class="result-warning"><svg><use href="#i-info"/></svg>页面仅显示本次结果，不提供历史列表。已生成的订阅独立保存在 KV 中，后续生成不会使其失效。请勿公开分享完整链接。</p>
+      </div>
+    </section>
+
+    <section class="details-section" aria-label="产品说明">
+      <details><summary>如何导入 mihomo / Clash.Meta？<svg><use href="#i-plus"/></svg></summary><div class="details-content"><ol><li>复制上方生成的订阅地址。</li><li>在支持 mihomo 内核的客户端中，选择“配置 / 订阅”并新建远程配置。</li><li>粘贴地址，下载后启用。生成配置包含 PROXY 选择组和 AUTO 自动测速组。</li></ol><p>只转换节点配置，不保证节点本身可用。原版 Clash 不一定支持 VLESS 或 REALITY。</p></div></details>
+      <details><summary>链接保存在哪里？安全吗？<svg><use href="#i-plus"/></svg></summary><div class="details-content"><p>每次生成都会在 Cloudflare KV 中新建一条独立记录，默认 30 天到期，也可以自定义 1–999999999999 天。生成新订阅不会删除或禁用旧订阅；页面不保存历史列表。</p><p>不超过 36500 天会设置 KV 自动删除。更长的有效期精确保存到期秒数，由 Worker 在读取时校验是否过期，到期后可在控制台手动清理 KV。随机路径降低猜测风险，但不是用户登录系统。任何拿到完整 URL 的人都能读取配置，请勿公开分享。</p></div></details>
+      <details><summary>支持哪些协议与传输方式？<svg><use href="#i-plus"/></svg></summary><div class="details-content"><p>支持 VLESS、VMess、Trojan 的常见 TCP、WebSocket、gRPC 配置，以及 VLESS TLS / REALITY / Vision。无法可靠映射的少见参数会报错，不会悄悄生成错误配置。</p><p>不提供 SS、SSR、Hysteria 转换，也不代理任意 GitHub 或其他网址。</p></div></details>
+    </section>
+  </main>
+
+  <footer><span><span class="brand-footer">NodeLink.</span> 一个由你掌控的订阅转换工具</span><span>Pages + Workers + KV</span></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="noscript">请启用 JavaScript，以使用订阅转换工作台。</div></noscript>
+</body>
+</html>
