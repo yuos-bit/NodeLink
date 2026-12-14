@@ -3,6 +3,7 @@
 NodeLink 是一个自托管的 mihomo / Clash.Meta 订阅转换工具。将单个或多个 VLESS、VMess、Trojan 分享链接粘贴到中文页面，即可预览 YAML、下载配置文件，或生成由自己 Cloudflare 账号托管的订阅地址。
 
 不需要 VPS，不依赖第三方转换网站。项目仅处理输入文本，不主动连接节点服务器，也不提供 GitHub 或任意 URL 反向代理。
+![页面预览](./image\image.jpg "页面预览")
 
 ## 功能
 
